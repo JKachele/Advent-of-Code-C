@@ -11,7 +11,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
+#include "linkedlist.h"
+#include "inputFile.h"
 #include "vector.h"
+#include "talist.h"
+#include "quicksort.h"
+#include "hashtable.h"
+#include "md5.h"
 
 /* #define max(a,b) \
     ({ __typeof__(a) _a = (a); \

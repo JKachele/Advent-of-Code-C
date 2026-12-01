@@ -44,10 +44,6 @@ hashtable ht_create(size_t capacity, size_t key_size, size_t item_size,
         return ht;
 }
 
-size_t md5_hash(const char *key, size_t ht_size) {
-        return md5_64(key) % ht_size;
-}
-
 static void ht_rehash(hashtable *ht) {
         // Make new hashtable with double capacity
         hashtable new = *ht;
@@ -151,5 +147,40 @@ ht_entry *ht_find(hashtable *ht, const void *key) {
         }
 
         return NULL;
+}
+
+void ht_free(hashtable *ht) {
+        for (size_t i = 0; i < ht->capacity; i++) {
+                if (ht->table[i] == NULL) { continue; }
+
+                ht_entry *cur = ht->table[i];
+                while (cur != NULL) {
+                        ht_entry *next = cur->next;
+                        free(cur->key);
+                        free(cur->item);
+                        free(cur);
+                        cur = next;
+                }
+        }
+        free(ht->table);
+}
+
+// String hash and compare functions
+size_t md5_hash(const void *key, size_t ht_size) {
+        char *keyStr = (char*)key;
+        return md5_64(key) % ht_size;
+}
+
+int str_cmp(const void *a, const void *b) {
+        char *strA = (char*)a;
+        char *strB = (char*)b;
+        int cmp = strcmp(a, b);
+        if (cmp == 0) {
+                return 0;
+        } else if (cmp > 0) {
+                return 1;
+        } else {
+                return -1;
+        }
 }
 
