@@ -12,6 +12,37 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Split string into word array
+int wordCount(char *str) {
+        int numWords = 1;
+        bool space = false;
+        for (int i = 0; i < (int)strlen(str); i++) {
+                if (str[i] == ' ' && !space) {
+                        space = true;
+                        numWords++;
+                } else if (str[i] != ' ') {
+                        space = false;
+                }
+        }
+        return numWords;
+}
+
+void splitLine(char *line, char *words[], int numWords) {
+        char *tok = strtok(line, " ");
+        for (int i = 0; i < numWords; i++) {
+                words[i] = malloc(strlen(tok) + 1);
+                strcpy(words[i], tok);
+                tok = strtok(NULL, " ");
+        }
+
+}
+
+void freeWords(char *words[], int numWords) {
+        for (int i = 0; i < numWords; i++) {
+                free(words[i]);
+        }
+}
+
 bool isDigit(char c) {
         return (c >= '0' && c <= '9');
 }
