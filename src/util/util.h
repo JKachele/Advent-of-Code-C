@@ -62,6 +62,10 @@ typedef uint64_t u64;
 //         WEST
 // } direction;
 
+int wordCount(char *str);
+void splitLine(char *line, char *words[], int numWords);
+void freeWords(char *words[], int numWords);
+
 bool isDigit(char c);
 void printInt(void *data);
 void printLong(void *data);
