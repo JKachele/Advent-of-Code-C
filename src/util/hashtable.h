@@ -38,16 +38,25 @@ typedef struct hashtable {
         ht_cmp cmp_fn;
 } hashtable;
 
+// Create a hashtable. If capacity = 0, default capacity = 16
 hashtable ht_create(size_t capacity, size_t key_size, size_t item_size,
                 ht_hash hash_fn, ht_cmp cmp_fn);
 
-size_t md5_hash(const char *key, size_t ht_size);
-
+// Add an entry to the hashtable. If already exists, returns HT_EXISTS
 ht_error ht_add(hashtable *ht, const void *key, void *item);
 
+// Remove an entry from the hashtable. If no entry is found, returns HT_ENTRY_NOT_FOUND
 ht_error ht_remove(hashtable *ht, const void *key);
 
+// Returns entry in table, if no entry is found, returns NULL
 ht_entry* ht_find(hashtable *ht, const void *key);
+
+// Free hashtable memory
+void ht_free(hashtable *ht);
+
+// String hash and compare functions
+size_t md5_hash(const void *key, size_t ht_size);
+int str_cmp(const void *a, const void *b);
 
 #endif
 
