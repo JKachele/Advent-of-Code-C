@@ -72,6 +72,7 @@ int wordCount(char *str);
 void splitLine(char *line, char *words[], int numWords);
 void freeWords(char *words[], int numWords);
 
+int hammingWeight(uint64 x);
 bool isDigit(char c);
 void printInt(void *data);
 void printLong(void *data);
