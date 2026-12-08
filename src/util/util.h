@@ -39,6 +39,9 @@
 #define MAKE_LOOP_N(_8, _7, _6, _5, _4, _3, _2, _1, N, ...) MAKE_LOOP_##N
 #define MAKE_LOOP(...) MAKE_LOOP_N(__VA_ARGS__, 4,4,3,3,2,2,1,1)(__VA_ARGS__)
 
+typedef unsigned int uint;
+typedef unsigned long ulong;
+
 typedef int8_t int8;
 typedef uint8_t uint8;
 typedef uint8_t u8;

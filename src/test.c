@@ -11,28 +11,14 @@
 #include <stdint.h>
 #include <string.h>
 #include "util/util.h"
-#include "util/talist.h"
-
-typedef tal(int) talint;
 
 int main(int argc, char *argv[]) {
         printf("Hello, World!\n");
 
-        talint list = tal_init();
+        char *str = "1254lkjbasl kb";
+        int i = strtol(str, NULL, 10);
 
-        for (int i = 0; i < 20; i++) {
-                tal_add(list, i);
-        }
-
-        tal_for(list, i) {
-                int n = list.array[i];
-                if (n % 3 == 0) {
-                        tal_remove(list, i);
-                        i--;
-                        continue;
-                }
-                printf("%d\n", n);
-        }
+        printf("%d - %s\n", i, str);
 
         return 0;
 }
