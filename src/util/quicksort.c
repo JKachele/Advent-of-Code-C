@@ -209,3 +209,11 @@ void lquicksort(long arr[], long first, long last) {
                 lquicksort(arr, p + 1, last);    // Last half
         }
 }
+
+int intCmp(void *A, void *B) {
+        int a = *(int*)A;
+        int b = *(int*)B;
+        if (a > b) { return 1; }
+        if (a < b) { return -1; }
+        return 0;
+}
