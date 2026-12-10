@@ -13,6 +13,7 @@
 
 typedef size_t (*ht_hash)(const void *key, size_t mod);
 typedef int (*ht_cmp)(const void*, const void*);
+typedef void (*entry_free)(const void*);
 
 typedef enum {
         HT_SUCCESS,
@@ -53,6 +54,9 @@ ht_entry* ht_find(hashtable *ht, const void *key);
 
 // Free hashtable memory
 void ht_free(hashtable *ht);
+
+// Free hashtable with callback functions to free key ad item memory
+void ht_freeAndFree(hashtable *ht, entry_free keyFree, entry_free itemFree);
 
 // String hash and compare functions
 size_t md5_hash(const void *key, size_t ht_size);

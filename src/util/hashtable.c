@@ -165,6 +165,24 @@ void ht_free(hashtable *ht) {
         free(ht->table);
 }
 
+void ht_freeAndFree(hashtable *ht, entry_free keyFree, entry_free itemFree) {
+        for (size_t i = 0; i < ht->capacity; i++) {
+                if (ht->table[i] == NULL) { continue; }
+
+                ht_entry *cur = ht->table[i];
+                while (cur != NULL) {
+                        ht_entry *next = cur->next;
+                        if (keyFree != NULL) { keyFree(cur->key); }
+                        if (itemFree != NULL) { itemFree(cur->item); }
+                        free(cur->key);
+                        free(cur->item);
+                        free(cur);
+                        cur = next;
+                }
+        }
+        free(ht->table);
+}
+
 // String hash and compare functions
 size_t md5_hash(const void *key, size_t ht_size) {
         char *keyStr = (char*)key;

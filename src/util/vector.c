@@ -58,6 +58,10 @@ int32_t ivec2area(ivec2 v) {
 int64_t lvec2area(lvec2 v) {
         return v.x * v.y;
 }
+bool isValidPos(ivec2 size, ivec2 pos) {
+        return (pos.x >= 0) && (pos.y >= 0) && (pos.x < size.x) && (pos.y < size.y);
+}
+
 
 /************************ 3D ************************/
 ivec3 ivec3Add(ivec3 a, ivec3 b) {
