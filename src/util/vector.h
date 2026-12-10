@@ -159,6 +159,7 @@ bool ivec2Eq(ivec2 a, ivec2 b);
 bool lvec2Eq(lvec2 a, lvec2 b);
 int32_t ivec2area(ivec2 v);
 int64_t lvec2area(lvec2 v);
+bool isValidPos(ivec2 size, ivec2 pos);
 
 ivec3 ivec3Add(ivec3 a, ivec3 b);
 lvec3 lvec3Add(lvec3 a, lvec3 b);
