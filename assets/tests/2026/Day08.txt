@@ -1,0 +1,58 @@
+Seed: abcde
+Password start: 60
+Password length: 8
+
+Step 0:
+abcde
+^    v
+abcdea
+
+Step 1:
+abcdea
+ ^^   vv
+abcdeacb
+
+Step 2:
+abcdeacb
+  ^^^   vvv
+abcdeacbedc
+
+Step 3:
+abcdeacbedc
+   ^^^^    vvvv
+abcdeacbedccaed
+
+Step 4:
+abcdeacbedccaed
+    ^^^^^      vvvvv
+abcdeacbedccaedebcae
+
+Step 5:
+abcdeacbedccaedebcae
+     ^^^^^^         vvvvvv
+abcdeacbedccaedebcaecdebca
+
+Step 6:
+abcdeacbedccaedebcaecdebca
+      ^^^^^^^             vvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebc
+
+Step 7:
+abcdeacbedccaedebcaecdebcaaccdebc
+       ^^^^^^^^                  vvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+
+Step 8:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+        ^^^^^^^^^                        vvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+
+Step 9:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+         ^^^^^^^^^^                               vvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+
+Step 10:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+          ^^^^^^^^^^^                                       vvvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc

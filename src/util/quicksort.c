@@ -9,6 +9,7 @@
 #include "quicksort.h"
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 
 typedef size_t u64;
@@ -132,14 +133,14 @@ static int partition(void *arr, size_t size, int first, int last, int (*cmp)(voi
 //         return j;
 // }
 
-void quicksort(void *arr, size_t size, int first, int last, int (*cmp)(void*, void*)) {
+void quicksort(void *arr, size_t elementSize, int first, int last, int (*cmp)(void*, void*)) {
         if (first < last) {
-                int p = partition(arr, size, first, last, cmp);
+                int p = partition(arr, elementSize, first, last, cmp);
 
                 // Recursivly call quicksort for left and right half
                 // split by the partition index
-                quicksort(arr, size, first, p - 1, cmp);   // First half
-                quicksort(arr, size, p + 1, last, cmp);    // Last half
+                quicksort(arr, elementSize, first, p - 1, cmp);   // First half
+                quicksort(arr, elementSize, p + 1, last, cmp);    // Last half
         }
 }
 
@@ -213,6 +214,14 @@ void lquicksort(long arr[], long first, long last) {
 int intCmp(void *A, void *B) {
         int a = *(int*)A;
         int b = *(int*)B;
+        if (a > b) { return 1; }
+        if (a < b) { return -1; }
+        return 0;
+}
+
+int int64Cmp(void *A, void *B) {
+        int64_t a = *(int64_t*)A;
+        int64_t b = *(int64_t*)B;
         if (a > b) { return 1; }
         if (a < b) { return -1; }
         return 0;
