@@ -15,6 +15,7 @@
 #include "../util/util.h"
 
 #define INPUT_BUFFER_SIZE 1024
+#define MAX_ROBOTS 12
 
 typedef tal(u64) talu64;
 typedef tal(ivec2) talivec2;
@@ -34,17 +35,9 @@ struct map {
 };
 typedef tal(struct map) talmap;
 
-struct robots {
-        ivec2 pos[12];
-};
-typedef tal(struct robots) talrobots;
-
 struct entry {
         ivec2 pos;
-        ivec2 *robots;
-        struct robots rob;
         int moves;
-        int dist;
         struct entry *next;
 };
 
@@ -52,6 +45,12 @@ struct queue {
         struct entry *head;
         struct entry *tail;
         int length;
+};
+
+struct state {
+        ivec2 robots[MAX_ROBOTS];
+        int moves;
+        int dist;
 };
 
 struct input {
@@ -89,7 +88,7 @@ struct entry queuePop(struct queue *queue) {
         return front;
 }
 
-void queueAddOrdered(struct queue *queue, struct entry entry, bool part2) {
+void queueAddOrdered(struct queue *queue, struct entry entry) {
         struct entry *toAdd = malloc(sizeof(struct entry));
         *toAdd = entry;
 
@@ -100,12 +99,10 @@ void queueAddOrdered(struct queue *queue, struct entry entry, bool part2) {
                 return;
         }
 
-        int toAddCost = (part2) ? toAdd->moves + toAdd->dist : toAdd->moves;
         struct entry *cur = queue->head;
         struct entry *prev = NULL;
         while (cur != NULL) {
-                int curCost = (part2) ? cur->moves + cur->dist : cur->moves;
-                if (curCost > toAddCost) {
+                if (cur->moves > toAdd->moves) {
                         toAdd->next = cur;
                         if (prev == NULL) {
                                 queue->head = toAdd;
@@ -121,14 +118,11 @@ void queueAddOrdered(struct queue *queue, struct entry entry, bool part2) {
         queue->tail = toAdd;
 }
 
-void queueFree(struct queue queue, bool part2) {
+void queueFree(struct queue queue) {
         struct entry *cur = queue.head;
         while (cur != NULL) {
                 struct entry temp = *cur;
                 free(cur);
-                if (part2) {
-                        free(temp.robots);
-                }
                 cur = temp.next;
         }
 }
@@ -156,7 +150,7 @@ int getPathDist(ivec2 size, struct cell map[][size.x], ivec2 start, bool part2) 
 
                 // If not part 2 and reached shelter, return dist
                 if (!part2 && map[cur.pos.y][cur.pos.x].shelter) {
-                        queueFree(queue, false);
+                        queueFree(queue);
                         return cur.moves;
                 }
 
@@ -170,11 +164,11 @@ int getPathDist(ivec2 size, struct cell map[][size.x], ivec2 start, bool part2) 
                         if (!isValidPos(size, next)) { continue; }
                         if (map[next.y][next.x].visited || !map[next.y][next.x].path) { continue; }
                         struct entry nextEntry = {.pos=next, .moves=cur.moves + 1, .next=NULL};
-                        queueAddOrdered(&queue, nextEntry, false);
+                        queueAddOrdered(&queue, nextEntry);
                 }
 
         }
-        queueFree(queue, false);
+        queueFree(queue);
         return -1;
 }
 
@@ -189,7 +183,9 @@ int getMaxRobotDist(ivec2 size, struct cell map[][size.x], int numR, ivec2 robot
         return maxDist;
 }
 
-u64 hashRobots(int numR, ivec2 robots[]) {
+u64 hashRobots(void *item, u64 size, u64 mod) {
+        int numR = size / sizeof(ivec2);
+        ivec2 *robots = (ivec2*)item;
         u64 seed = (u64)numR;
         for (int i = 0; i < numR; i++) {
                 for (int j = 0; j < 2; j++) {
@@ -205,75 +201,52 @@ u64 hashRobots(int numR, ivec2 robots[]) {
                         seed ^= k + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
                 }
         }
-        return seed;
+        return seed % mod;
 }
 
-bool checkVisited(talu64 *visited, int numR, ivec2 robots[], bool add) {
-        u64 hash = hashRobots(numR, robots);
-        int left = 0;
-        int right = visited->length - 1;
-        while (left <= right) {
-                int mid = (left + right) / 2;
-                if (visited->array[mid] > hash) {
-                        right = mid - 1;
-                } else if (visited->array[mid] < hash) {
-                        left = mid + 1;
-                } else { // if (visited->array[mid] == hash)
-                        return true;
-                }
-        }
-        if (add) {
-                tal_insert(*visited, left, hash);
-        }
-        return false;
-}
-
-struct entry copyEntry(struct entry entry, size_t robotsSize) {
-        struct entry copy = entry;
-        copy.robots = malloc(robotsSize);
-        memcpy(copy.robots, entry.robots, robotsSize);
-        copy.next = NULL;
-        return copy;
+int cmpRobots(void *a, void *b, u64 size) {
+        return memcmp(a, b, size);
+        // int numR = size / sizeof(ivec2);
+        // ivec2 *r1 = (ivec2*)a;
+        // ivec2 *r2 = (ivec2*)b;
+        // for (int i = 0; i < numR; i++) {
+        //         if (!ivec2Eq(r1[i], r2[i])) {
+        //                 return -1;
+        //         }
+        // }
+        // return 0;
 }
 
 // A* Algorithm
 int movesToShelter(ivec2 size, struct cell map[][size.x], int numR, ivec2 robots[]) {
-        size_t robotsSize = numR * sizeof(ivec2);
-        struct entry *init = malloc(sizeof(struct entry));
-        init->robots = malloc(robotsSize);
-        memcpy(init->robots, robots, robotsSize);
-        init->dist = getMaxRobotDist(size, map, numR, robots);
-        init->moves = 0;
-        init->next = NULL;
-        struct queue queue = {.head=init, .tail=init, .length=1};
-        talu64 visited = tal_init();
+        struct state init = {0};
+        for (int i = 0; i < numR; i++) { init.robots[i] = robots[i]; }
+        init.dist = getMaxRobotDist(size, map, numR, robots);
+        init.moves = 0;
 
-        u64 count = 0;
-        int maxSize = 0;
-        while (queue.length > 0) {
-                struct entry cur = queuePop(&queue);
-                if (queue.length > maxSize) {
-                        maxSize = queue.length;
-                }
-                count++;
-                if ((count & 16383) == 0) {
-                        printf("%d\n", queue.length);
-                }
+        pqueue pq = pq_create(0, sizeof(struct state));
+        pq_push(&pq, &init, init.moves + init.dist);
 
-                if (getMaxRobotDist(size, map, numR, cur.robots) == 0) {
-                        free(cur.robots);
-                        queueFree(queue, true);
-                        tal_destroy(visited);
-                        printf("Max Size = %d\n", maxSize);
+        hashset visited = hs_create(0, numR * sizeof(ivec2), hashRobots, cmpRobots);
+
+        while (pq.size > 0) {
+                struct state *curPtr = (struct state*)pq_pop(&pq);
+                struct state cur = *curPtr;
+                free(curPtr);
+
+                if (cur.dist == 0) {
+                        printf("\t%lu\n", visited.size);
+                        pq_destroy(&pq);
+                        hs_free(&visited);
                         return cur.moves;
                 }
 
                 // Add state to visited list
-                checkVisited(&visited, numR, cur.robots, true);
+                hs_add(&visited, cur.robots);
 
                 // Send the 4 move commands and add to queue
                 for (int i = 0; i < 4; i++) {
-                        struct entry next = copyEntry(cur, robotsSize);
+                        struct state next = cur;
                         // Move each robot
                         for (int r = 0; r < numR; r++) {
                                 ivec2 nextPos = ivec2Add(next.robots[r], DIRS[i]);
@@ -282,21 +255,19 @@ int movesToShelter(ivec2 size, struct cell map[][size.x], int numR, ivec2 robots
                                 }
                         }
                         // Check if already visited this position
-                        if (checkVisited(&visited, numR, next.robots, false)) {
-                                free(next.robots);
+                        if (hs_in_set(&visited, next.robots)) {
                                 continue;
                         }
 
                         // Update entry
                         next.dist = getMaxRobotDist(size, map, numR, next.robots);
                         next.moves = cur.moves + 1;
-                        queueAddOrdered(&queue, next, true);
+                        pq_push(&pq, &next, next.moves + next.dist);
                 }
-                free(cur.robots);
         }
 
-        queueFree(queue, true);
-        tal_destroy(visited);
+        pq_destroy(&pq);
+        hs_free(&visited);
         return -1;
 }
 
@@ -323,29 +294,30 @@ void part2(struct input *input) {
 
         // Should be 27, 23, 36, 94, 521
         u64 product = 1;
-        // tal_for(maps, i) {
-        //         struct map map = maps.array[i];
-        //         struct cell (*grid)[map.size.x] = (struct cell(*)[map.size.x])map.grid;
-        //
-        //         // Mark each cell with distance to shelter to use for A* Heuristic
-        //         resetMap(map.size, grid);
-        //         tal_for(map.shelters, j) {
-        //                 getPathDist(map.size, grid, map.shelters.array[j], true);
-        //         }
-        //
-        //         int moves = movesToShelter(map.size, grid, map.robots.length, map.robots.array);
-        //         printf("**%d**\n", moves);
-        //         if (moves < 0) {
-        //                 fprintf(stderr, "Path Not Found!\n");
-        //         } else {
-        //                 product *= (u64)moves;
-        //         }
-        // }
+        tal_for(maps, i) {
+                // i = 4;
+                struct map map = maps.array[i];
+                struct cell (*grid)[map.size.x] = (struct cell(*)[map.size.x])map.grid;
 
-        u64 answers[] = {27, 23, 36, 94, 521};
-        for (int i = 0; i < 5; i++) {
-                product *= answers[i];
+                // Mark each cell with distance to shelter to use for A* Heuristic
+                resetMap(map.size, grid);
+                tal_for(map.shelters, j) {
+                        getPathDist(map.size, grid, map.shelters.array[j], true);
+                }
+
+                int moves = movesToShelter(map.size, grid, map.robots.length, map.robots.array);
+                printf("**%d**\n", moves);
+                if (moves < 0) {
+                        fprintf(stderr, "Path Not Found!\n");
+                } else {
+                        product *= (u64)moves;
+                }
         }
+
+        // u64 answers[] = {27, 23, 36, 94, 521};
+        // for (int i = 0; i < 5; i++) {
+        //         product *= answers[i];
+        // }
 
         printf("Part 2: %lu\n", product);
 }

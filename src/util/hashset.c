@@ -54,7 +54,7 @@ static void hs_rehash(hashset *hs) {
                 hs_entry *cur = hs->table[i];
                 while (cur != NULL) {
                         hs_entry *next = cur->next;
-                        size_t hash = new.hash_fn(cur->item, new.capacity);
+                        size_t hash = new.hash_fn(cur->item, hs->item_size, new.capacity);
 
                         if (new.table[hash] != NULL) {
                                 cur->next = new.table[hash];
@@ -83,7 +83,7 @@ int hs_add(hashset *hs, void *item) {
                 hs_rehash(hs);
         }
 
-        size_t hash = hs->hash_fn(item, hs->capacity);
+        size_t hash = hs->hash_fn(item, hs->item_size, hs->capacity);
         hs_entry *newEntry = malloc(sizeof(hs_entry));
         newEntry->item = malloc(hs->item_size);
         memcpy(newEntry->item, item, hs->item_size);
@@ -100,13 +100,13 @@ int hs_add(hashset *hs, void *item) {
 int hs_remove(hashset *hs, void *item) {
         assert(hs != NULL && item != NULL);
 
-        size_t hash = hs->hash_fn(item, hs->capacity);
+        size_t hash = hs->hash_fn(item, hs->item_size, hs->capacity);
         if (hs->table[hash] == NULL) { return 1; }
 
         hs_entry *prev = NULL;
         hs_entry *cur = hs->table[hash];
         while (cur != NULL) {
-                if (hs->cmp_fn(cur->item, item) == 0) {
+                if (hs->cmp_fn(cur->item, item, hs->item_size) == 0) {
                         if (prev == NULL) {
                                 hs->table[hash] = cur->next;
                         } else {
@@ -126,12 +126,12 @@ int hs_remove(hashset *hs, void *item) {
 bool hs_in_set(hashset *hs, void *item) {
         assert(hs != NULL && item != NULL);
 
-        size_t hash = hs->hash_fn(item, hs->capacity);
+        size_t hash = hs->hash_fn(item, hs->item_size, hs->capacity);
         if (hs->table[hash] == NULL) { return false; }
 
         hs_entry *cur = hs->table[hash];
         while (cur != NULL) {
-                if (hs->cmp_fn(cur->item, item) == 0) {
+                if (hs->cmp_fn(cur->item, item, hs->item_size) == 0) {
                         return true;
                 }
                 cur = cur->next;
@@ -147,6 +147,22 @@ void hs_free(hashset *hs) {
                 hs_entry *cur = hs->table[i];
                 while (cur != NULL) {
                         hs_entry *next = cur->next;
+                        free(cur->item);
+                        free(cur);
+                        cur = next;
+                }
+        }
+        free(hs->table);
+}
+
+void hs_freeAndFree(hashset *hs, item_free itemFree) {
+        for (size_t i = 0; i < hs->capacity; i++) {
+                if (hs->table[i] == NULL) { continue; }
+
+                hs_entry *cur = hs->table[i];
+                while (cur != NULL) {
+                        hs_entry *next = cur->next;
+                        if (itemFree != NULL) { itemFree(cur->item); }
                         free(cur->item);
                         free(cur);
                         cur = next;

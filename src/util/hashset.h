@@ -11,8 +11,10 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-typedef size_t (*hs_hash)(void *item, size_t mod);
-typedef int (*hs_cmp)(void*, void*);
+typedef size_t (*hs_hash)(void *item, size_t item_size, size_t mod);
+// cmp-> 1: first > second, 0: first == second, -1: first < second
+typedef int (*hs_cmp)(void*, void*, size_t item_size);
+typedef void (*item_free)(void*);
 
 typedef struct hs_entry {
         void *item;
@@ -45,6 +47,8 @@ bool hs_in_set(hashset *hs, void *item);
 
 // Free hashset memory
 void hs_free(hashset *hs);
+
+void hs_freeAndFree(hashset *hs, item_free itemFree);
 
 #endif
 

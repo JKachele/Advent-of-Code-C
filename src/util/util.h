@@ -15,9 +15,10 @@
 #include "inputFile.h"
 #include "vector.h"
 #include "talist.h"
-#include "hashset.h"
 #include "quicksort.h"
 #include "hashtable.h"
+#include "hashset.h"
+#include "pqueue.h"
 #include "md5.h"
 
 /* #define max(a,b) \
